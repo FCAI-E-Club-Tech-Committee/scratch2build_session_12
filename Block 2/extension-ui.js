@@ -18,3 +18,36 @@ const btnLoadFeed = document.getElementById("btn-load-feed");
 const btnTriggerError = document.getElementById("btn-trigger-error");
 
 let toastTimeoutId = null;
+
+function setSpinner(isVisible) {
+    spinnerOverlay.hidden = !isVisible;
+}
+
+function showToast(message) {
+    errorToast.textContent = message;
+    errorToast.hidden = false;
+    clearTimeout(toastTimeoutId);
+    toastTimeoutId = setTimeout(() => {
+        errorToast.hidden = true;
+    }, 4000);
+}
+
+async function loadResilientFeed(endpoint) {
+    setSpinner(true);
+    try {
+        const items = await apiRequest(endpoint);
+        statusText.textContent = `State: SUCCESS (${items.length} items)`;
+        cardsGrid.innerHTML = items.map(item => `
+            <article class="card">
+                <h2>ID: ${item.id}</h2>
+                <h3>${item.title}</h3>
+                <p>${item.body}</p>
+            </article>
+        `).join("");
+    } catch (error) {
+        statusText.textContent = `State: ERROR (${error.message})`;
+        showToast(error.message);
+    } finally {
+        setSpinner(false);
+    }
+}
