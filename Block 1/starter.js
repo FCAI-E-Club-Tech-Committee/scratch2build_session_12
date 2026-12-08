@@ -27,7 +27,32 @@ const btnTest404 = document.getElementById("btn-test-404");
  *     - Render a clear error message inside cardsContainer.
  */
 async function fetchPortalFeed(url) {
-  // Your implementation here...
+  statusEl.textContent = "State: LOADING...";
+  cardsContainer.innerHTML = "";
+
+  try {
+    const response = await fetch(url, {
+      headers: { Accept: "application/json" },
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP Error ${response.status}`);
+    }
+
+    const items = await response.json();
+    statusEl.textContent = `State: SUCCESS (${items.length} items)`;
+    cardsContainer.innerHTML = items.map(item => `
+      <article class="card">
+        <h3>${item.title}</h3>
+        <p>${item.body}</p>
+      </article>
+    `).join("");
+
+  } catch (error) {
+    statusEl.textContent = `State: ERROR (${error.message})`;
+    statusEl.classList.add("is-error");
+    cardsContainer.innerHTML = `<p class="error">Failed to load feed: ${error.message}</p>`;
+  }
 }
 
 /**
@@ -35,7 +60,11 @@ async function fetchPortalFeed(url) {
  *  - Clicking #btn-refresh should call fetchPortalFeed(API_URL)
  *  - Clicking #btn-test-404 should call fetchPortalFeed(BROKEN_URL)
  */
+btnRefresh.addEventListener("click", () => { fetchPortalFeed(API_URL); });
+
+btnTest404.addEventListener("click", () => { fetchPortalFeed(BROKEN_URL);});
 
 /**
  * TODO 3: Trigger an initial feed load when the page opens
  */
+fetchPortalFeed(API_URL);
