@@ -18,3 +18,43 @@ const btnLoadFeed = document.getElementById("btn-load-feed");
 const btnTriggerError = document.getElementById("btn-trigger-error");
 
 let toastTimeoutId = null;
+
+ function setspinner(isVisible){
+    spinnerOverlay.hidden=!isVisible;
+};
+ function showToast(message){
+   clearTimeout(toastTimeoutId);
+    errorToast.hidden=0;
+    errorToast.textContent=message;
+   toastTimeoutId= setTimeout(() => {
+    errorToast.textContent='';
+   errorToast.hidden=1;
+  },4000)
+
+ };
+
+  async function loadResilientFeed(endpoint){
+    statusText.textContent="loading..."
+    try{
+       setspinner(true);
+      const apirequest= await fetch(endpoint);
+
+    if (!apirequest.ok) {
+      throw new Error(`HTTP ${apirequest.status} Endpoint unreachable`);
+    }
+
+    const items = await apirequest.json();
+    statusText.textContent = `State: SUCCESS (${items.length} items)`;
+    console.log(items);
+    
+    return items;
+    }
+    catch(error){
+        showToast(error.message)
+         statusText.textContent = `State: error (${error} )`;
+         throw error;
+    }
+    finally{
+        setspinner(false);
+    }
+ }
