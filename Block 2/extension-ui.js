@@ -62,4 +62,4 @@ if (btnTriggerError) {
 }
 
 // Initial load
-loadResilientFeed("/posts?_limit=6");git add "Block 1/portal-api.js" "Block 2/"
+loadResilientFeed("/posts?_limit=6");
