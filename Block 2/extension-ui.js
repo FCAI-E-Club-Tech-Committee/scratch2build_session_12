@@ -18,3 +18,45 @@ const btnLoadFeed = document.getElementById("btn-load-feed");
 const btnTriggerError = document.getElementById("btn-trigger-error");
 
 let toastTimeoutId = null;
+
+function setSpinner(isVisible) {
+  spinnerOverlay.hidden = !isVisible;
+}
+
+function showToast(message) {
+  if (toastTimeoutId !== null) {
+    clearTimeout(toastTimeoutId);
+  }
+
+  errorToast.textContent = message;
+  errorToast.hidden = false;
+
+  toastTimeoutId = setTimeout(() => {
+    errorToast.hidden = true;
+    toastTimeoutId = null;
+  }, 4000);
+}
+
+async function loadResilientFeed(endpoint) {
+  setSpinner(true);
+  if (statusText) {
+    statusText.textContent = "Loading feed...";
+  }
+
+  try {
+    const items = await apiRequest(endpoint);
+    renderCards(items);
+    if (statusText) {
+      statusText.textContent = `Loaded ${items.length} items.`;
+    }
+    return items;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    showToast(message);
+    if (statusText) {
+      statusText.textContent = "Failed to load feed.";
+    }
+  } finally {
+    setSpinner(false);
+  }
+}
